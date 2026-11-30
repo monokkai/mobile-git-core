@@ -43,6 +43,10 @@ impl Sandbox {
     pub fn resolve(&self, path: &str) -> Result<PathBuf, CoreError> {
         confine(&self.root, &RelativePath::parse(path)?)
     }
+
+    pub(crate) fn contains(&self, path: &Path) -> bool {
+        path.starts_with(&self.root) && path != self.root
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -59,6 +63,11 @@ impl RepoPath {
 
     pub fn as_str(&self) -> &str {
         &self.0.0
+    }
+
+    pub(crate) fn parent(&self) -> Option<Self> {
+        let (parent, _) = self.0.0.rsplit_once('/')?;
+        Some(Self(RelativePath(parent.to_owned())))
     }
 
     pub fn resolve(&self, workdir: &Path) -> Result<PathBuf, CoreError> {
