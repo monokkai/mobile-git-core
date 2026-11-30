@@ -15,7 +15,10 @@ struct Fixture {
 
 static FIXTURE: LazyLock<Fixture> = LazyLock::new(|| {
     let dir = TempDir::new().expect("temporary directory");
-    let base = dir.path().canonicalize().expect("canonical temporary directory");
+    let base = dir
+        .path()
+        .canonicalize()
+        .expect("canonical temporary directory");
     let root = base.join("root");
     let outside = base.join("outside");
     let workdir = root.join("repo");

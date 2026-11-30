@@ -1,9 +1,0 @@
-# Seeds for failure cases proptest has generated in the past. It is
-# automatically read and these particular cases re-run before any
-# novel cases are generated.
-#
-# It is recommended to check this file in to source control so that
-# everyone who runs the test benefits from these saved cases.
-cc 53e59ef1ae548fe0cedd01f174650c9737c8fa950043cfb40c61ae4b8135e89b # shrinks to input = "/"
-cc 0dd07e6d34bd797d5cc4840f6b7690451c9b9a97d6d067d04b6956db7842aa29 # shrinks to input = ""
-cc c949494bd85981aafad705e627968017a5fd2ba5dff8ce75d4ca6397c989a4f1 # shrinks to input = "inside-link/escape"

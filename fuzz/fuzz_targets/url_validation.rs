@@ -12,8 +12,7 @@ fuzz_target!(|input: &str| {
         if let Ok(url) = RemoteUrl::parse(input, policy) {
             assert_eq!(RemoteUrl::parse(url.as_str(), policy).as_ref(), Ok(&url));
             assert!(
-                !url
-                    .as_str()
+                !url.as_str()
                     .chars()
                     .any(|c| c.is_whitespace() || c.is_control())
             );

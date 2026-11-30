@@ -46,10 +46,12 @@ jobs:
       - name: Install cargo-deny and cargo-audit
         uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83
         with:
-          tool: cargo-deny@0.22.2,cargo-audit@0.23.0
+          tool: cargo-deny@0.22.1,cargo-audit@0.23.0
 
       - name: fmt
-        run: cargo fmt --all --check
+        run: |
+          cargo fmt --all --check
+          cargo fmt --manifest-path fuzz/Cargo.toml --check
 
       - name: clippy
         run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
@@ -73,9 +75,38 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           rustup component add llvm-tools-preview
-          cargo llvm-cov --workspace --all-features --locked --summary-only | tee coverage.txt
+          cargo llvm-cov --package gitcore-engine --all-features --locked --summary-only --fail-under-lines 80 | tee coverage.txt
           {
             echo '```'
             cat coverage.txt
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+  fuzz:
+    name: fuzz
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      FUZZ_TOOLCHAIN: nightly-2026-11-28
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Install nightly toolchain
+        run: rustup toolchain install "$FUZZ_TOOLCHAIN" --profile minimal
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+        with:
+          workspaces: fuzz
+
+      - name: Install cargo-fuzz
+        run: cargo "+$FUZZ_TOOLCHAIN" install --locked cargo-fuzz@0.13.2
+
+      - name: Run fuzz targets
+        run: |
+          for target in $(cargo "+$FUZZ_TOOLCHAIN" fuzz list); do
+            cargo "+$FUZZ_TOOLCHAIN" fuzz run "$target" -- -max_total_time=60
+          done
