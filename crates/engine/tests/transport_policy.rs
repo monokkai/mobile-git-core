@@ -79,8 +79,18 @@ fn rejects_insecure_and_exotic_transports() {
 
 #[test]
 fn rejects_local_repositories_by_default() {
-    for input in ["file:///tmp/repo", "FILE:///tmp/repo", "/tmp/repo", "./repo", "repo"] {
-        assert_eq!(parse(input), Err(PolicyViolation::LocalTransport), "{input:?}");
+    for input in [
+        "file:///tmp/repo",
+        "FILE:///tmp/repo",
+        "/tmp/repo",
+        "./repo",
+        "repo",
+    ] {
+        assert_eq!(
+            parse(input),
+            Err(PolicyViolation::LocalTransport),
+            "{input:?}"
+        );
     }
 }
 
@@ -94,7 +104,11 @@ fn rejects_embedded_credentials() {
     ];
 
     for input in cases {
-        assert_eq!(parse(input), Err(PolicyViolation::EmbeddedCredentials), "{input:?}");
+        assert_eq!(
+            parse(input),
+            Err(PolicyViolation::EmbeddedCredentials),
+            "{input:?}"
+        );
     }
 }
 
@@ -118,7 +132,11 @@ fn rejects_malformed_urls() {
     ];
 
     for input in cases {
-        assert_eq!(parse(input), Err(PolicyViolation::MalformedUrl), "{input:?}");
+        assert_eq!(
+            parse(input),
+            Err(PolicyViolation::MalformedUrl),
+            "{input:?}"
+        );
     }
 }
 

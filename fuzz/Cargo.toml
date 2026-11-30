@@ -1,0 +1,27 @@
+[package]
+name = "gitcore-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+gitcore-engine = { path = "../crates/engine", features = ["local-transport"] }
+libfuzzer-sys = "0.4.13"
+tempfile = "3.27.0"
+
+[[bin]]
+name = "url_validation"
+path = "fuzz_targets/url_validation.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "path_validation"
+path = "fuzz_targets/path_validation.rs"
+test = false
+doc = false
+bench = false
