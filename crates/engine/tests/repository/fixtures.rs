@@ -2,11 +2,34 @@ use std::{error::Error, path::PathBuf};
 
 use git2::{Commit, Oid, RepositoryInitOptions, Signature, Time};
 use gitcore_engine::{
-    CancellationToken, CloneOptions, Engine, Progress, Repository, TransportPolicy,
+    CancellationToken, CloneOptions, Credential, CredentialProvider, CredentialRequest, Engine,
+    HostKey, HostKeyVerifier, Progress, RemoteAuth, Repository, TransportPolicy,
 };
 use tempfile::TempDir;
 
 pub type TestResult<T> = Result<T, Box<dyn Error>>;
+
+pub struct NoCredentials;
+
+impl CredentialProvider for NoCredentials {
+    fn credential(&self, _: &CredentialRequest) -> Option<Credential> {
+        None
+    }
+}
+
+pub struct RejectUnknownHosts;
+
+impl HostKeyVerifier for RejectUnknownHosts {
+    fn trust_unknown_host(&self, _: &str, _: &HostKey) -> bool {
+        false
+    }
+}
+
+pub const OFFLINE: RemoteAuth<'static> = RemoteAuth {
+    credentials: &NoCredentials,
+    known_hosts: &[],
+    host_key_verifier: &RejectUnknownHosts,
+};
 
 pub struct Remote {
     _dir: TempDir,
@@ -46,6 +69,7 @@ impl Remote {
 }
 
 fn init_bare() -> TestResult<(TempDir, PathBuf, git2::Repository)> {
+    gitcore_runtime::initialize()?;
     let dir = TempDir::new()?;
     let path = dir.path().canonicalize()?.join("remote.git");
     let repo = git2::Repository::init_opts(
@@ -89,6 +113,7 @@ pub struct Workspace {
 
 impl Workspace {
     pub fn new() -> TestResult<Self> {
+        gitcore_runtime::initialize()?;
         let dir = TempDir::new()?;
         let root = dir.path().canonicalize()?;
         let engine = Engine::new(&root, TransportPolicy::with_local_file_transport())?;
@@ -104,6 +129,7 @@ impl Workspace {
             &remote.url,
             destination,
             &CloneOptions::default(),
+            OFFLINE,
             &ignore_progress,
             &CancellationToken::new(),
         )?)

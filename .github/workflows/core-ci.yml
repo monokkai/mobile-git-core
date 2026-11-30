@@ -5,12 +5,15 @@ on:
   push:
     branches:
       - main
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: core-ci-${{ github.ref }}
+  group: core-ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -110,3 +113,29 @@ jobs:
           for target in $(cargo "+$FUZZ_TOOLCHAIN" fuzz list); do
             cargo "+$FUZZ_TOOLCHAIN" fuzz run "$target" -- -max_total_time=60
           done
+
+  network:
+    name: network (${{ matrix.os }})
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Install toolchain
+        run: rustup toolchain install
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+
+      - name: Real TLS and SSH
+        run: cargo test -p gitcore-engine --test network --all-features --locked -- --ignored

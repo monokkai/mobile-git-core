@@ -105,6 +105,8 @@ name = "gitcore-engine"
 version = "0.1.0"
 dependencies = [
  "git2",
+ "gitcore-runtime",
+ "secrecy",
  "thiserror",
  "tracing",
  "url",
@@ -117,6 +119,13 @@ dependencies = [
  "gitcore-engine",
  "libfuzzer-sys",
  "tempfile",
+]
+
+[[package]]
+name = "gitcore-runtime"
+version = "0.1.0"
+dependencies = [
+ "git2",
 ]
 
 [[package]]
@@ -407,6 +416,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "secrecy"
+version = "0.10.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e891af845473308773346dc847b2c23ee78fe442e0472ac50e22a18a93d3ae5a"
+dependencies = [
+ "zeroize",
+]
+
+[[package]]
 name = "semver"
 version = "1.0.28"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -669,6 +687,12 @@ dependencies = [
  "syn 3.0.10",
  "synstructure",
 ]
+
+[[package]]
+name = "zeroize"
+version = "1.9.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "85ccff8a4805aba1eaa4cd4afcd49f7557dd2cf5fd79ffc37f8959466effc5aa"
 
 [[package]]
 name = "zerotrie"

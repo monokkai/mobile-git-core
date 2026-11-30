@@ -59,6 +59,47 @@ fn accepts_remote_urls_and_normalizes_them() {
 }
 
 #[test]
+fn exposes_host_and_port_of_remote_urls() {
+    let cases = [
+        (
+            "https://example.com/team/repo.git",
+            Some("example.com"),
+            None,
+        ),
+        (
+            "https://example.com:8443/team/repo.git",
+            Some("example.com"),
+            Some(8443),
+        ),
+        (
+            "ssh://git@example.com/team/repo.git",
+            Some("example.com"),
+            None,
+        ),
+        (
+            "ssh://git@example.com:2222/team/repo.git",
+            Some("example.com"),
+            Some(2222),
+        ),
+        ("git@example.com:team/repo.git", Some("example.com"), None),
+        ("example.com:team/repo.git", Some("example.com"), None),
+    ];
+
+    for (input, host, port) in cases {
+        let url = parse(input).unwrap();
+        assert_eq!(url.host(), host, "{input:?}");
+        assert_eq!(url.port(), port, "{input:?}");
+    }
+
+    let local = RemoteUrl::parse(
+        "file:///tmp/repo",
+        TransportPolicy::with_local_file_transport(),
+    )
+    .unwrap();
+    assert_eq!(local.host(), None);
+}
+
+#[test]
 fn rejects_insecure_and_exotic_transports() {
     let cases = [
         ("http://example.com/team/repo.git", "http"),

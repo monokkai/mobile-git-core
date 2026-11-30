@@ -8,7 +8,7 @@ use gitcore_engine::{
 };
 use tempfile::TempDir;
 
-use crate::fixtures::{Remote, TestResult, Workspace, ignore_progress};
+use crate::fixtures::{OFFLINE, Remote, TestResult, Workspace, ignore_progress};
 
 fn remote_branches(path: &Path) -> TestResult<Vec<String>> {
     let repo = git2::Repository::open(path)?;
@@ -82,6 +82,7 @@ fn clone_enforces_transport_policy() {
         &remote.url,
         "app",
         &CloneOptions::default(),
+        OFFLINE,
         &ignore_progress,
         &CancellationToken::new(),
     );
@@ -135,6 +136,7 @@ fn clone_reports_transfer_and_checkout_progress() {
             &remote.url,
             "app",
             &CloneOptions::default(),
+            OFFLINE,
             &|progress| events.borrow_mut().push(progress),
             &CancellationToken::new(),
         )
@@ -167,6 +169,7 @@ fn cancelled_token_stops_clone_before_it_starts() {
         &remote.url,
         "app",
         &CloneOptions::default(),
+        OFFLINE,
         &ignore_progress,
         &cancel,
     );
@@ -185,6 +188,7 @@ fn cancelling_mid_transfer_aborts_clone_and_cleans_up() {
         &remote.url,
         "repos/app",
         &CloneOptions::default(),
+        OFFLINE,
         &|progress| {
             if progress.stage == ProgressStage::Receiving {
                 cancel.cancel();
@@ -207,6 +211,7 @@ fn cancelling_during_checkout_aborts_clone_and_cleans_up() {
         &remote.url,
         "app",
         &CloneOptions::default(),
+        OFFLINE,
         &|progress| {
             if progress.stage == ProgressStage::CheckingOut {
                 cancel.cancel();
@@ -234,6 +239,7 @@ fn clone_checks_out_requested_branch() {
             &remote.url,
             "app",
             &options,
+            OFFLINE,
             &ignore_progress,
             &CancellationToken::new(),
         )
@@ -264,6 +270,7 @@ fn single_branch_clone_fetches_only_the_requested_branch() {
             &remote.url,
             "app",
             &options,
+            OFFLINE,
             &ignore_progress,
             &CancellationToken::new(),
         )
@@ -289,6 +296,7 @@ fn single_branch_clone_defaults_to_remote_head() {
             &remote.url,
             "app",
             &options,
+            OFFLINE,
             &ignore_progress,
             &CancellationToken::new(),
         )
@@ -314,6 +322,7 @@ fn clone_rejects_invalid_branch_names() {
             &remote.url,
             "app",
             &options,
+            OFFLINE,
             &ignore_progress,
             &CancellationToken::new(),
         );
@@ -335,6 +344,7 @@ fn shallow_depth_reaches_the_transport_and_failure_cleans_up() {
         &remote.url,
         "app",
         &options,
+        OFFLINE,
         &ignore_progress,
         &CancellationToken::new(),
     );

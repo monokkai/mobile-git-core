@@ -30,12 +30,16 @@ pub enum PolicyViolation {
     EmbeddedCredentials,
     #[error("the url is malformed")]
     MalformedUrl,
+    #[error("the remote url was rewritten by git configuration")]
+    RewrittenUrl,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RemoteUrl {
     url: String,
     transport: Transport,
+    host: Option<String>,
+    port: Option<u16>,
 }
 
 impl RemoteUrl {
@@ -59,6 +63,14 @@ impl RemoteUrl {
 
     pub fn transport(&self) -> Transport {
         self.transport
+    }
+
+    pub fn host(&self) -> Option<&str> {
+        self.host.as_deref()
+    }
+
+    pub fn port(&self) -> Option<u16> {
+        self.port
     }
 }
 
@@ -87,6 +99,8 @@ fn parse_hierarchical(input: &str, policy: TransportPolicy) -> Result<RemoteUrl,
         return Err(PolicyViolation::MalformedUrl);
     }
     Ok(RemoteUrl {
+        host: url.host_str().map(str::to_owned),
+        port: url.port(),
         url: url.into(),
         transport,
     })
@@ -125,6 +139,8 @@ fn parse_scp_like(input: &str) -> Result<RemoteUrl, PolicyViolation> {
     Ok(RemoteUrl {
         url: input.to_owned(),
         transport: Transport::Ssh,
+        host: Some(host.to_owned()),
+        port: None,
     })
 }
 
