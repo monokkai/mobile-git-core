@@ -1,0 +1,83 @@
+[graph]
+all-features = true
+targets = [
+    "aarch64-apple-darwin",
+    "x86_64-apple-darwin",
+    "x86_64-unknown-linux-gnu",
+    "aarch64-apple-ios",
+    "aarch64-apple-ios-sim",
+    "x86_64-apple-ios",
+    "aarch64-linux-android",
+    "armv7-linux-androideabi",
+    "x86_64-linux-android",
+]
+
+[advisories]
+version = 2
+yanked = "deny"
+unmaintained = "all"
+ignore = [
+    { id = "RUSTSEC-2026-0374", reason = "basic-toml reaches the graph only through askama_derive, a compile-time template dependency of uniffi_bindgen, and has no maintained upgrade path upstream" },
+]
+
+[licenses]
+version = 2
+confidence-threshold = 0.93
+private = { ignore = true }
+allow = ["Apache-2.0", "Apache-2.0 WITH LLVM-exception", "MIT", "Unicode-3.0"]
+exceptions = [
+    { crate = "uniffi", allow = [
+        "MPL-2.0",
+    ] },
+    { crate = "uniffi_bindgen", allow = [
+        "MPL-2.0",
+    ] },
+    { crate = "uniffi_core", allow = [
+        "MPL-2.0",
+    ] },
+    { crate = "uniffi_internal_macros", allow = [
+        "MPL-2.0",
+    ] },
+    { crate = "uniffi_macros", allow = [
+        "MPL-2.0",
+    ] },
+    { crate = "uniffi_meta", allow = [
+        "MPL-2.0",
+    ] },
+    { crate = "uniffi_parse_rs", allow = [
+        "MPL-2.0",
+    ] },
+    { crate = "uniffi_pipeline", allow = [
+        "MPL-2.0",
+    ] },
+    { crate = "uniffi_udl", allow = [
+        "MPL-2.0",
+    ] },
+]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+deny = [
+    { crate = "aws-lc-rs", deny-multiple-versions = true },
+    { crate = "aws-lc-sys", deny-multiple-versions = true },
+    { crate = "digest", deny-multiple-versions = true },
+    { crate = "libgit2-sys", deny-multiple-versions = true },
+    { crate = "libssh2-sys", deny-multiple-versions = true },
+    { crate = "openssl", deny-multiple-versions = true },
+    { crate = "openssl-src", deny-multiple-versions = true },
+    { crate = "openssl-sys", deny-multiple-versions = true },
+    { crate = "ring", deny-multiple-versions = true },
+    { crate = "rustls", deny-multiple-versions = true },
+    { crate = "secrecy", deny-multiple-versions = true },
+    { crate = "sha1", deny-multiple-versions = true },
+    { crate = "sha2", deny-multiple-versions = true },
+    { crate = "subtle", deny-multiple-versions = true },
+    { crate = "zeroize", deny-multiple-versions = true },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
